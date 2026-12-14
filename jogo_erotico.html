@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Heat da Dragona — jogo erótico</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background: radial-gradient(circle at 50% 30%, #3a1030, #12060f 70%);
+    color: #ffe9f3;
+    font-family: "Segoe UI", Tahoma, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 20px;
+  }
+  #game {
+    width: 100%;
+    max-width: 760px;
+    background: rgba(30, 8, 24, 0.85);
+    border: 1px solid #a5427d;
+    border-radius: 14px;
+    box-shadow: 0 0 40px rgba(200, 60, 140, 0.35);
+    padding: 22px;
+  }
+  h1 {
+    margin: 0 0 6px;
+    font-size: 1.5rem;
+    color: #ff9dcf;
+    text-align: center;
+  }
+  .sub { text-align: center; font-size: 0.8rem; color: #c99ab4; margin-bottom: 14px; }
+  #stage-wrap {
+    display: flex;
+    gap: 18px;
+    align-items: flex-start;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  svg { width: 300px; height: 400px; background: #1b0a16; border-radius: 10px; border: 1px solid #7a2f5e; }
+  #panel { flex: 1; min-width: 260px; }
+  #scene-text {
+    min-height: 150px;
+    font-size: 0.95rem;
+    line-height: 1.5;
+    background: rgba(0,0,0,0.25);
+    border-radius: 8px;
+    padding: 12px;
+  }
+  .meter-label { display: flex; justify-content: space-between; font-size: 0.85rem; margin: 14px 0 4px; }
+  #meter-bg {
+    height: 18px;
+    background: #2a0e22;
+    border: 1px solid #8c3a6d;
+    border-radius: 9px;
+    overflow: hidden;
+  }
+  #meter-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #ff5fa2, #ff2e7e, #ffd166);
+    transition: width 0.3s ease;
+  }
+  .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+  button {
+    flex: 1;
+    min-width: 90px;
+    padding: 10px;
+    border: none;
+    border-radius: 8px;
+    background: #b53278;
+    color: #fff;
+    font-weight: bold;
+    cursor: pointer;
+    transition: transform 0.1s, background 0.2s;
+  }
+  button:hover { background: #d43d8f; transform: translateY(-2px); }
+  button:active { transform: translateY(0); }
+  #reset { background: #444; }
+  #reset:hover { background: #666; }
+  .dica { font-size: 0.75rem; color: #b98aa6; margin-top: 10px; text-align: center; }
+  .hidden { display: none; }
+  #win { text-align: center; margin-top: 16px; }
+</style>
+</head>
+<body>
+<div id="game">
+  <h1>🔥 Calor da Dragona 🔥</h1>
+  <div class="sub">Vyria · 25 anos · dragona antropomórfica adulta · consentimento explícito</div>
+
+  <div id="stage-wrap">
+    <!-- ===== PERSONAGEM EM SVG ===== -->
+    <svg id="char" viewBox="0 0 300 400" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="pele" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#e86bb0"/>
+          <stop offset="1" stop-color="#b83a86"/>
+        </linearGradient>
+        <linearGradient id="asa" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#7a1f5c"/>
+          <stop offset="1" stop-color="#4a1038"/>
+        </linearGradient>
+      </defs>
+
+      <!-- fundo -->
+      <rect x="0" y="0" width="300" height="400" fill="#1b0a16"/>
+
+      <!-- asas atrás -->
+      <path d="M150 120 C 60 70, 20 90, 10 40 C 60 55, 100 60, 145 110 Z" fill="url(#asa)" opacity="0.85"/>
+      <path d="M150 120 C 240 70, 280 90, 290 40 C 240 55, 200 60, 155 110 Z" fill="url(#asa)" opacity="0.85"/>
+
+      <!-- cauda -->
+      <path d="M150 300 C 220 330, 250 290, 275 320" stroke="#b83a86" stroke-width="14" fill="none" stroke-linecap="round"/>
+
+      <!-- pernas -->
+      <path d="M120 250 L112 370 Q110 385 125 385 L135 385 L138 260 Z" fill="url(#pele)"/>
+      <path d="M180 250 L188 370 Q190 385 175 385 L165 385 L162 260 Z" fill="url(#pele)"/>
+      <!-- pés -->
+      <ellipse cx="122" cy="388" rx="16" ry="7" fill="#8e2c68"/>
+      <ellipse cx="178" cy="388" rx="16" ry="7" fill="#8e2c68"/>
+
+      <!-- tronco -->
+      <path d="M112 130 Q150 118 188 130 L182 260 Q150 272 118 260 Z" fill="url(#pele)"/>
+
+      <!-- seios (aparecem conforme o jogo avança) -->
+      <g id="breasts" class="hidden">
+        <ellipse cx="126" cy="172" rx="27" ry="31" fill="url(#pele)"/>
+        <ellipse cx="174" cy="172" rx="27" ry="31" fill="url(#pele)"/>
+        <g id="nipples" class="hidden">
+          <ellipse cx="126" cy="176" rx="6" ry="7" fill="#8a1d55"/>
+          <ellipse cx="174" cy="176" rx="6" ry="7" fill="#8a1d55"/>
+        </g>
+      </g>
+
+      <!-- braços -->
+      <path d="M112 138 Q88 190 100 250" stroke="url(#pele)" stroke-width="16" fill="none" stroke-linecap="round"/>
+      <path d="M188 138 Q212 190 200 250" stroke="url(#pele)" stroke-width="16" fill="none" stroke-linecap="round"/>
+
+      <!-- pescoço -->
+      <rect x="140" y="100" width="20" height="35" fill="url(#pele)"/>
+
+      <!-- cabeça -->
+      <ellipse cx="150" cy="78" rx="46" ry="44" fill="url(#pele)"/>
+      <!-- focinho -->
+      <path d="M150 78 Q185 82 190 96 Q185 108 150 104 Z" fill="#d857a0"/>
+      <ellipse cx="188" cy="96" rx="3" ry="2" fill="#6e1f4d"/>
+      <!-- olhos -->
+      <ellipse cx="130" cy="70" rx="7" ry="9" fill="#fff3d6"/>
+      <ellipse cx="164" cy="70" rx="7" ry="9" fill="#fff3d6"/>
+      <ellipse cx="131" cy="71" rx="3" ry="6" fill="#2a0d20"/>
+      <ellipse cx="165" cy="71" rx="3" ry="6" fill="#2a0d20"/>
+      <!-- chifres -->
+      <path d="M118 46 L108 18 L132 40 Z" fill="#f0c46b"/>
+      <path d="M182 46 L192 18 L168 40 Z" fill="#f0c46b"/>
+      <!-- cabelo -->
+      <path d="M104 70 C 100 30, 200 30, 196 70 C 180 48, 120 48, 104 70 Z" fill="#3b0c2c"/>
+
+      <!-- ROUPA: blusa fechada (estágio 0) -->
+      <g id="cloth-closed">
+        <path d="M110 128 Q150 118 190 128 L190 205 Q150 214 110 205 Z" fill="#2b3a63"/>
+        <path d="M110 128 Q150 142 190 128" stroke="#1a2542" stroke-width="3" fill="none"/>
+      </g>
+      <!-- ROUPA: blusa aberta / decote (estágio 1) -->
+      <g id="cloth-open" class="hidden">
+        <path d="M112 195 Q150 205 188 195 L186 215 Q150 223 114 215 Z" fill="#2b3a63"/>
+        <path d="M118 132 Q108 170 120 196" stroke="#2b3a63" stroke-width="10" fill="none" stroke-linecap="round"/>
+        <path d="M182 132 Q192 170 180 196" stroke="#2b3a63" stroke-width="10" fill="none" stroke-linecap="round"/>
+      </g>
+      <!-- ROUPA: parte de baixo (até estágio 3) -->
+      <g id="cloth-bottom">
+        <path d="M112 238 Q150 248 188 238 L190 300 Q150 310 110 300 Z" fill="#2b3a63"/>
+      </g>
+    </svg>
+
+    <!-- ===== PAINEL ===== -->
+    <div id="panel">
+      <div id="scene-text"></div>
+
+      <div class="meter-label"><span>Calor / Excitação</span><span id="heat-num">0%</span></div>
+      <div id="meter-bg"><div id="meter-fill"></div></div>
+
+      <div class="actions" id="actions">
+        <button data-v="10">💋 Beijar</button>
+        <button data-v="14">🤚 Acariciar</button>
+        <button data-v="18">👅 Lamber</button>
+        <button data-v="24" id="advanced" class="hidden">🔥 Estimular</button>
+      </div>
+
+      <div id="win" class="hidden">
+        <h2 style="color:#ffd166">💥 Clímax! 💥</h2>
+        <p id="win-text"></p>
+        <button id="again">Jogar de novo</button>
+      </div>
+
+      <button id="reset" style="margin-top:14px;width:100%">Reiniciar</button>
+      <div class="dica">Clique nas ações para aumentar o calor. Todo o conteúdo é ficção entre adultos que consentem.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ---------- estado do jogo ---------- */
+let heat = 0;
+let stage = 0;
+
+const textos = [
+  "Vyria está parada diante de você, a cauda balançando devagar. A blusa azul cobre o colo, mas o olhar dela já diz que ela sabe exatamente o que você quer. Ela abre um sorriso e sussurra: — Pode chegar. Eu quero que você me toque.",
+  "Seus lábios encostam no pescoço dela. A pele dela está quente e vibra com um leve rosnado de prazer. Os dedos dela desabotoam a blusa e a abrem, deixando os seios à mostra — firmes, arredondados, com a ponta já ereta. — Mais — ela pede, a voz grossa. — Eu quero sentir sua boca neles.",
+  "Você inclina a cabeça e lambe um seio, depois o outro. A língua passa pela aréola e para na ponta endurecida. Vyria arqueja e crava as unhas nos seus ombros. — É tão bom... não pare. A mão dela desce e abre a calça, revelando que ela já está encharcada para você.",
+  "A blusa e a calça caem no chão. Você a deita sobre a cauda enrolada e desce com a boca pelo ventre dela até a fenda já brilhando. O primeiro toque da língua faz o corpo dela arquear. — Ah... sim! — ela choraminga, segurando sua cabeça. Você lambe e suga até sentir o tremor começar.",
+  "O corpo dela convulsiona em um orgasmo, mas ela ainda quer mais. — Entra em mim — ela ordena, puxando você para cima. Você se encaixa nela com um movimento firme, profundo. O calor é intenso, as paredes dela apertando você enquanto ela gita baixinho: — Mais fundo... não tire.",
+  "Você toca o ritmo, estocada após estocada, pele batendo contra pele. Vyria crava os calcanhares na sua cintura e grita seu nome quando o segundo orgasmo a pega. Você não aguenta mais e goza dentro dela, derramando-se enquanto ela ordenha cada gota com os músculos internos. Vocês ficam colados, suados, respirando juntos."
+];
+
+function calcularStage() {
+  if (heat >= 95) return 5;
+  if (heat >= 78) return 4;
+  if (heat >= 58) return 3;
+  if (heat >= 38) return 2;
+  if (heat >= 16) return 1;
+  return 0;
+}
+
+function render() {
+  document.getElementById("scene-text").textContent = textos[stage];
+  document.getElementById("heat-num").textContent = Math.round(heat) + "%";
+  document.getElementById("meter-fill").style.width = heat + "%";
+
+  const show = (id, yes) => {
+    document.getElementById(id).classList.toggle("hidden", !yes);
+  };
+  show("cloth-closed", stage === 0);
+  show("cloth-open", stage === 1);
+  show("cloth-bottom", stage <= 2);
+  show("breasts", stage >= 1);
+  show("nipples", stage >= 2);
+  show("advanced", stage >= 2);
+  show("actions", stage < 5);
+  show("win", stage === 5);
+
+  if (stage === 5) {
+    document.getElementById("win-text").textContent =
+      "Vyria vira o rosto e beija sua mão, ainda ofegante. — Foi perfeito — ela diz. — Quando você quiser, a gente repete.";
+  }
+}
+
+function agir(valor) {
+  if (stage === 5) return;
+  heat = Math.min(100, heat + valor);
+  stage = calcularStage();
+  render();
+}
+
+document.querySelectorAll("#actions button").forEach(b => {
+  b.addEventListener("click", () => agir(Number(b.dataset.v)));
+});
+
+document.getElementById("reset").addEventListener("click", () => {
+  heat = 0; stage = 0; render();
+});
+document.getElementById("again").addEventListener("click", () => {
+  heat = 0; stage = 0; render();
+});
+
+render();
+</script>
+</body>
+</html>

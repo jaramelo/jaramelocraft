@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Santuário do Calor — Sandbox 40 Raças</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;background:radial-gradient(circle at 50% 20%,#2a0f24,#0b0509 70%);color:#ffeaf4;font-family:"Segoe UI",Tahoma,sans-serif;padding:16px}
+  h1{margin:0;font-size:1.4rem;color:#ff9dcf;text-align:center}
+  .sub{text-align:center;font-size:.78rem;color:#c99ab4;margin:4px 0 14px}
+  #app{display:grid;grid-template-columns:230px 1fr 250px;gap:14px;max-width:1250px;margin:0 auto}
+  .box{background:rgba(28,8,22,.88);border:1px solid #8c3a6d;border-radius:12px;padding:12px}
+  .box h2{font-size:.95rem;margin:0 0 10px;color:#ffb3da;border-bottom:1px solid #6e2a55;padding-bottom:6px}
+  #roster{display:flex;flex-direction:column;gap:6px;max-height:60vh;overflow:auto}
+  .pc{border:1px solid #7a2f5e;background:#2a0e22;border-radius:8px;padding:8px;cursor:pointer;text-align:left;color:#ffeaf4}
+  .pc:hover{background:#3d1531}
+  .pc.sel{border-color:#ff5fa2;background:#4a1640;box-shadow:0 0 10px #ff5fa2 inset}
+  .pc small{display:block;color:#c99ab4;font-size:.72rem}
+  label{display:block;font-size:.78rem;margin-top:8px;color:#ffc7e3}
+  input,select{width:100%;padding:6px;border-radius:6px;border:1px solid #7a2f5e;background:#1b0a16;color:#ffeaf4;margin-top:3px}
+  .btn{width:100%;padding:9px;margin-top:10px;border:0;border-radius:8px;background:#b53278;color:#fff;font-weight:bold;cursor:pointer}
+  .btn:hover{background:#d43d8f}
+  .btn.gray{background:#444}.btn.gray:hover{background:#666}
+  .btn.red{background:#8e2b2b}.btn.red:hover{background:#b23b3b}
+  #stagebox{display:flex;flex-direction:column;align-items:center}
+  svg{width:280px;height:360px;background:#160812;border-radius:10px;border:1px solid #6e2a55}
+  #scene{min-height:120px;font-size:.92rem;line-height:1.5;background:rgba(0,0,0,.25);border-radius:8px;padding:12px;margin-top:12px;width:100%}
+  .stats{width:100%;margin-top:10px}
+  .row{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:.78rem}
+  .row span:first-child{width:80px}
+  .bar{flex:1;height:12px;background:#2a0e22;border:1px solid #7a2f5e;border-radius:6px;overflow:hidden}
+  .fill{height:100%;width:0%;transition:width .3s}
+  #f-atr{background:#5dade2}#f-exc{background:#ff5fa2}#f-conf{background:#a3e4a3}
+  . chips{display:flex;gap:4px;flex-wrap:wrap;margin-top:6px}
+  .chip{font-size:.7rem;padding:3px 6px;border:1px solid #7a2f5e;border-radius:10px;color:#c99ab4}
+  .acts{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
+  .acts button{padding:8px;font-size:.82rem}
+  #log{height:120px;overflow:auto;font-size:.74rem;color:#c99ab4;background:rgba(0,0,0,.25);border-radius:8px;padding:8px;margin-top:8px}
+  #log div{border-bottom:1px dashed #4a1c39;padding:2px 0}
+  .hidden{display:none}
+  @media(max-width:980px){#app{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<h1>🔥 Santuário do Calor 🔥</h1>
+<div class="sub">Sandbox erótico · 40 raças · 8 personalidades · adultos conscientes · safeword sempre disponível</div>
+
+<div id="app">
+  <!-- ===== COLUNA 1: CRIAÇÃO + LISTA ===== -->
+  <div class="box">
+    <h2>✨ Criar personagem</h2>
+    <label>Nome<input id="inome" maxlength="18" value="Vyria"></label>
+    <label>Raça<select id="iraca"></select></label>
+    <label>Personalidade<select id="ipers"></select></label>
+    <label>Gênero<select id="igen"><option value="f">Feminino</option><option value="m">Masculino</option></select></label>
+    <button class="btn" id="criar">Criar personagem</button>
+
+    <h2 style="margin-top:16px">📜 Elenco</h2>
+    <div id="roster"></div>
+  </div>
+
+  <!-- ===== COLUNA 2: CENA ===== -->
+  <div class="box" id="stagebox">
+    <svg id="char" viewBox="0 0 280 360" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="pele" x1="0" y1="0" x2="0" y2="1">
+          <stop id="grad1" offset="0" stop-color="#e86bb0"/>
+          <stop id="grad2" offset="1" stop-color="#b83a86"/>
+        </linearGradient>
+      </defs>
+      <rect width="280" height="360" fill="#160812"/>
+      <!-- cauda -->
+      <path id="tail" d="M140 280 C 200 310, 230 270, 255 300" stroke="#b83a86" stroke-width="12" fill="none" stroke-linecap="round"/>
+      <!-- asas -->
+      <g id="wings" class="hidden">
+        <path d="M140 110 C 60 60, 25 80, 15 35 C 60 50, 100 55, 138 100 Z" fill="#5a1a44" opacity=".85"/>
+        <path d="M140 110 C 220 60, 255 80, 265 35 C 220 50, 180 55, 142 100 Z" fill="#5a1a44" opacity=".85"/>
+      </g>
+      <!-- pernas -->
+      <path d="M112 225 L106 330 Q104 344 118 344 L128 344 L130 232 Z" fill="url(#pele)"/>
+      <path d="M168 225 L174 330 Q176 344 162 344 L152 344 L150 232 Z" fill="url(#pele)"/>
+      <ellipse cx="114" cy="348" rx="14" ry="6" fill="#8e2c68"/>
+      <ellipse cx="166" cy="348" rx="14" ry="6" fill="#8e2c68"/>
+      <!-- tronco -->
+      <path d="M104 120 Q140 110 176 120 L170 240 Q140 250 110 240 Z" fill="url(#pele)"/>
+      <!-- seios -->
+      <g id="breasts" class="hidden">
+        <ellipse cx="120" cy="158" rx="25" ry="29" fill="url(#pele)"/>
+        <ellipse cx="160" cy="158" rx="25" ry="29" fill="url(#pele)"/>
+        <g id="nipples" class="hidden">
+          <ellipse cx="120" cy="162" rx="5.5" ry="6.5" fill="#8a1d55"/>
+          <ellipse cx="160" cy="162" rx="5.5" ry="6.5" fill="#8a1d55"/>
+        </g>
+      </g>
+      <!-- braços -->
+      <path d="M104 128 Q82 175 92 225" stroke="url(#pele)" stroke-width="14" fill="none" stroke-linecap="round"/>
+      <path d="M176 128 Q198 175 188 225" stroke="url(#pele)" stroke-width="14" fill="none" stroke-linecap="round"/>
+      <!-- cabeça -->
+      <rect x="132" y="92" width="16" height="30" fill="url(#pele)"/>
+      <ellipse cx="140" cy="70" rx="40" ry="38" fill="url(#pele)"/>
+      <path d="M140 70 Q170 74 174 86 Q170 96 140 92 Z" fill="#d857a0"/>
+      <ellipse cx="172" cy="86" rx="2.5" ry="2" fill="#6e1f4d"/>
+      <ellipse cx="122" cy="63" rx="6" ry="8" fill="#fff3d6"/>
+      <ellipse cx="154" cy="63" rx="6" ry="8" fill="#fff3d6"/>
+      <ellipse cx="123" cy="64" rx="2.6" ry="5" fill="#2a0d20"/>
+      <ellipse cx="155" cy="64" rx="2.6" ry="5" fill="#2a0d20"/>
+      <!-- orelhas pontudas -->
+      <g id="ears" class="hidden">
+        <path d="M104 60 L88 30 L120 50 Z" fill="url(#pele)"/>
+        <path d="M176 60 L192 30 L160 50 Z" fill="url(#pele)"/>
+      </g>
+      <!-- chifres -->
+      <g id="horns" class="hidden">
+        <path d="M112 42 L103 14 L126 36 Z" fill="#f0c46b"/>
+        <path d="M168 42 L177 14 L154 36 Z" fill="#f0c46b"/>
+      </g>
+      <!-- chifre único -->
+      <path id="horn1" class="hidden" d="M140 34 L140 4 L150 34 Z" fill="#f5f6fa"/>
+      <!-- cabelo -->
+      <path d="M100 62 C 96 26, 184 26, 180 62 C 165 42, 115 42, 100 62 Z" fill="#3b0c2c"/>
+      <!-- roupas (4 camadas) -->
+      <g id="c4"><path d="M104 118 Q140 110 176 118 L176 175 Q140 184 104 175 Z" fill="#2b3a63"/></g>
+      <g id="c3"><path d="M106 128 Q140 118 174 128 L174 180 Q140 188 106 180 Z" fill="#40527f"/></g>
+      <g id="c2"><path d="M106 205 Q140 214 174 205 L176 250 Q140 260 104 250 Z" fill="#2b3a63"/></g>
+      <g id="c1"><path d="M108 252 Q140 260 172 252 L174 292 Q140 302 106 292 Z" fill="#40527f"/></g>
+    </svg>
+
+    <div id="scene">Selecione ou crie um personagem para começar.</div>
+
+    <div class="stats">
+      <div class="row"><span>Atração</span><div class="bar"><div class="fill" id="f-atr"></div></div><span id="n-atr">0</span></div>
+      <div class="row"><span>Excitação</span><div class="bar"><div class="fill" id="f-exc"></div></div><span id="n-exc">0</span></div>
+      <div class="row"><span>Confiança</span><div class="bar"><div class="fill" id="f-conf"></div></div><span id="n-conf">0</span></div>
+      <div class="row"><span>Roupa</span><div class="chips" id="roupa"></div></div>
+      <div class="row"><span>Clímax</span><span id="n-cli">0</span></div>
+    </div>
+    <div class="chips" id="tags"></div>
+  </div>
+
+  <!-- ===== COLUNA 3: AÇÕES + LOG ===== -->
+  <div class="box">
+    <h2>🎮 Ações</h2>
+    <div class="acts" id="acts">
+      <button data-a="conversar">💬 Conversar</button>
+      <button data-a="beijar">💋 Beijar</button>
+      <button data-a="acariciar">🤚 Acariciar</button>
+      <button data-a="lamber">👅 Lamber</button>
+      <button data-a="despir">👕 Despir</button>
+      <button data-a="estimular">🔥 Estimular</button>
+      <button data-a="morder" class="hidden" id="b-morder">🦷 Morder</button>
+      <button data-a="amar" class="hidden" id="b-amar">🪢 Amarrar</button>
+      <button data-a="acoitada" class="hidden" id="b-acoitada">✋ Açoite leve</button>
+      <button data-a="sussurrar" class="hidden" id="b-sussurrar">👂 Sussurrar</button>
+    </div>
+    <button class="btn red" id="safeword">🛑 SAFEWORD — parar tudo</button>
+    <button class="btn gray" id="limpar">Limpar log</button>
+
+    <h2 style="margin-top:14px">📖 Registro</h2>
+    <div id="log"></div>
+    <div class="sub" style="text-align:left;margin:10px 0 0">Kink só aparece com confiança alta. Safeword zera a excitação e registra o respeito ao consentimento.</div>
+  </div>
+</div>
+
+<script>
+/* ===== DADOS: 40 RAÇAS ===== */
+const RACAS = [
+ {n:"Dragão",c:"#c0392b",c2:"#7a1f18",tags:["chifre","asa","cauda"],tr:"Fogo: +excitação"},
+ {n:"Raposa Kitsune",c:"#e67e22",c2:"#a0520d",tags:["orelha","cauda"],tr:"Astúcia: +atração"},
+ {n:"Lobo",c:"#7f8c8d",c2:"#4d5656",tags:["orelha","cauda"],tr:"Feroz: +excitação"},
+ {n:"Tigre",c:"#f39c12",c2:"#b06f08",tags:["orelha","cauda"],tr:"Predador: +excitação"},
+ {n:"Coelho",c:"#ecf0f1",c2:"#aeb6bf",tags:["orelha","cauda"],tr:"Ágil: +confiança"},
+ {n:"Gato",c:"#9b59b6",c2:"#6c3483",tags:["orelha","cauda"],tr:"Sedutor: +atração"},
+ {n:"Urso",c:"#795548",c2:"#4e342e",tags:["cauda"],tr:"Forte: +confiança"},
+ {n:"Cavalo",c:"#a1887f",c2:"#6d4c41",tags:["orelha","cauda"],tr:"Vigoroso: +excitação"},
+ {n:"Veado",c:"#d4a373",c2:"#a67c52",tags:["chifre","orelha","cauda"],tr:"Gentil: +confiança"},
+ {n:"Serpente / Naga",c:"#2ecc71",c2:"#1b8a4b",tags:["cauda"],tr:"Hipnótico: +atração"},
+ {n:"Tubarão",c:"#3498db",c2:"#1f618d",tags:["cauda"],tr:"Devorador: +excitação"},
+ {n:"Golfinho",c:"#5dade2",c2:"#2874a6",tags:["cauda"],tr:"Brincalhão: +confiança"},
+ {n:"Coruja",c:"#8e44ad",c2:"#633974",tags:["asa","orelha"],tr:"Sábia: +confiança"},
+ {n:"Falcão",c:"#e74c3c",c2:"#a93226",tags:["asa"],tr:"Ágil: +atração"},
+ {n:"Morcego",c:"#34495e",c2:"#1c2833",tags:["asa","orelha"],tr:"Noturno: +excitação"},
+ {n:"Pantera",c:"#2c3e50",c2:"#17202a",tags:["orelha","cauda"],tr:"Sutil: +atração"},
+ {n:"Leão",c:"#f1c40f",c2:"#b7950b",tags:["orelha","cauda"],tr:"Majestoso: +confiança"},
+ {n:"Lince",c:"#d35400",c2:"#943a02",tags:["orelha","cauda"],tr:"Misterioso: +atração"},
+ {n:"Texugo",c:"#95a5a6",c2:"#626567",tags:["orelha","cauda"],tr:"Teimoso: +confiança"},
+ {n:"Lontra",c:"#e67e22",c2:"#a04000",tags:["orelha","cauda"],tr:"Brincalhona: +confiança"},
+ {n:"Esquilo",c:"#c0392b",c2:"#78281f",tags:["orelha","cauda"],tr:"Inquieto: +excitação"},
+ {n:"Ouriço",c:"#7f8c8d",c2:"#4d5656",tags:["orelha"],tr:"Defensivo: +confiança"},
+ {n:"Camaleão",c:"#1abc9c",c2:"#117864",tags:["cauda"],tr:"Mutável: +atração"},
+ {n:"Aracnídeo",c:"#8e44ad",c2:"#5b2c6f",tags:["orelha"],tr:"Tecelão: +excitação"},
+ {n:"Escorpião",c:"#c0392b",c2:"#78281f",tags:["cauda"],tr:"Perigoso: +excitação"},
+ {n:"Borboleta",c:"#e84393",c2:"#a9326b",tags:["asa","orelha"],tr:"Volúvel: +atração"},
+ {n:"Abelha",c:"#f1c40f",c2:"#b7950b",tags:["asa"],tr:"Doce: +confiança"},
+ {n:"Formiga",c:"#6c5ce7",c2:"#4834a8",tags:["orelha"],tr:"Laboriosa: +confiança"},
+ {n:"Sereia",c:"#00cec9",c2:"#0197f6",tags:["cauda"],tr:"Encantadora: +atração"},
+ {n:"Tritão",c:"#0984e3",c2:"#0652a6",tags:["cauda","chifre"],tr:"Orgulhoso: +excitação"},
+ {n:"Unicórnio",c:"#f5f6fa",c2:"#d2dae2",tags:["chifre1","cauda"],tr:"Puro: +confiança"},
+ {n:"Pégaso",c:"#dfe6e9",c2:"#b2bec3",tags:["asa","cauda"],tr:"Livre: +atração"},
+ {n:"Grifo",c:"#b8860b",c2:"#7d5a08",tags:["asa","orelha","cauda"],tr:"Feroz: +excitação"},
+ {n:"Quimera",c:"#6ab04c",c2:"#3d6b2b",tags:["chifre","asa","cauda"],tr:"Caótica: +excitação"},
+ {n:"Elfo",c:"#81ecec",c2:"#00cec9",tags:["orelha"],tr:"Ethereo: +confiança"},
+ {n:"Orc",c:"#55efc4",c2:"#00b894",tags:["orelha","chifre"],tr:"Robusto: +excitação"},
+ {n:"Goblin",c:"#00b894",c2:"#01796f",tags:["orelha","chifre"],tr:"Trapaceiro: +atração"},
+ {n:"Anão",c:"#fdcb6e",c2:"#d4a017",tags:["orelha"],tr:"Teimoso: +confiança"},
+ {n:"Gigante",c:"#e17055",c2:"#a04030",tags:["orelha"],tr:"Titânico: +excitação"},
+ {n:"Súcubo",c:"#e84393",c2:"#9c2b6b",tags:["chifre","asa","cauda"],tr:"Devoradora: +excitação"}
+];
+
+const PERS = [
+ {n:"Doce",m:{atr:1,exc:1,conf:1.4},f:"com doçura"},
+ {n:"Tímida",m:{atr:.8,exc:.7,conf:.6},f:"com vergonha, escondendo o rosto"},
+ {n:"Atrevida",m:{atr:1.4,exc:1.4,conf:1.3},f:"com ousadia"},
+ {n:"Dominadora",m:{atr:1.2,exc:1.3,conf:1},f:"comandando você"},
+ {n:"Submissa",m:{atr:1.1,exc:1.4,conf:1.4},f:"se entregando"},
+ {n:"Selvagem",m:{atr:1,exc:1.7,conf:.7},f:"com fome animal"},
+ {n:"Curiosa",m:{atr:1.3,exc:1,conf:1.3},f:"com curiosidade ávida"},
+ {n:"Fria",m:{atr:.9,exc:.6,conf:.5},f:"com frieza que aos poucos derrete"}
+];
+
+const LINHAS = {
+ conversar:["conversa com você, a cauda balançando, e se abre aos poucos.","ri baixinho e se inclina, curiosa sobre o que você vai dizer."],
+ beijar:["recebe seu beijo e retribui com vontade, os lábios macios contra os seus.","suspira contra sua boca e agarra sua camisa."],
+ acariciar:["estremece sob suas mãos, os músculos tensionando e depois cedendo.","arquucha o corpo ao seu toque, querendo mais."],
+ lamber:["solta um gemido baixo quando sua língua a encontra.","treme inteira, os dedos cravando em você."],
+ despir:["deixa a peça escorregar, revelando mais pele quente.","ofega enquanto a roupa cai, sem tirar os olhos de você."],
+ estimular:["se contorce de prazer, o corpo inteiro vibrando."," agarra você com força, implorando por mais."],
+ morder:["crava os dentes de leve no seu ombro, rosnando de prazer.","morde a própria mão para não gritar."],
+ amar:["se deixa amarrar, confiando plenamente em você.","relaxa sob a corda, entregando-se sem reservas."],
+ acoitada:["estremece com o toque e pede mais, a pele ficando quente.","geme alto, os olhos vidrados de desejo."],
+ sussurrar:["ouve seu sussurro e arde toda, sussurrando de volta.","fica vermelha até as orelhas com o que você diz."]
+};
+
+let chars=[], sel=null, idSeq=0;
+
+/* ===== INICIALIZA SELECTS ===== */
+const iraca=document.getElementById("iraca");
+RACAS.forEach((r,i)=>{const o=document.createElement("option");o.value=i;o.textContent=r.n+" — "+r.tr;iraca.appendChild(o)});
+const ipers=document.getElementById("ipers");
+PERS.forEach((p,i)=>{const o=document.createElement("option");o.value=i;o.textContent=p.n;ipers.appendChild(o)});
+
+/* ===== CRIAÇÃO ===== */
+document.getElementById("criar").onclick=()=>{
+ const i=+iraca.value,p=+ipers.value;
+ const c={id:++idSeq,nome:document.getElementById("inome").value||"Sem nome",raca:i,pers:p,
+   genero:document.getElementById("igen").value,atr:5,exc:0,conf:10,camadas:4,cli:0};
+ chars.push(c);sel=c.id;logar("✨ "+c.nome+" ("+RACAS[i].n+", "+PERS[p].n+") criado.");render();
+};
+
+function logar(t){const d=document.createElement("div");d.textContent=t;document.getElementById("log").appendChild(d);
+ document.getElementById("log").scrollTop=1e9}
+
+/* ===== AÇÕES ===== */
+const GANHO={
+ conversar:{atr:3,exc:1,conf:12},beijar:{atr:10,exc:6,conf:4},acariciar:{atr:5,exc:14,conf:3},
+ lamber:{atr:3,exc:20,conf:2},despir:{atr:2,exc:5,conf:0},estimular:{atr:2,exc:26,conf:0},
+ morder:{atr:3,exc:18,conf:1},amar:{atr:1,exc:16,conf:2},acoitada:{atr:1,exc:20,conf:1},sussurrar:{atr:8,exc:10,conf:6}
+};
+
+document.querySelectorAll("#acts button").forEach(b=>b.onclick=()=>agir(b.dataset.a));
+
+function agir(tipo){
+ if(!sel){document.getElementById("scene").textContent="Crie ou selecione um personagem primeiro.";return}
+ const c=chars.find(x=>x.id===sel),r=RACAS[c.raca],p=PERS[c.pers];
+ let g=Object.assign({},GANHO[tipo]);
+
+ /* bônus da raça */
+ if(r.tags.includes("asa"))g.atr+=2;
+ if(r.tags.includes("chifre")||r.tags.includes("chifre1"))g.exc+=2;
+ if(r.tags.includes("cauda"))g.exc+=1;
+ if(r.tags.includes("orelha"))g.conf+=2;
+
+ /* regras */
+ if(tipo==="despir"){
+   if(c.conf<25){document.getElementById("scene").textContent=c.nome+" ainda não se sente segura o bastante. Converse e ganhe confiança primeiro.";return}
+   if(c.camadas<=0){document.getElementById("scene").textContent=c.nome+" já está completamente despida(o).";return}
+   c.camadas--;
+ }
+ if(["morder","amar","acoitada","sussurrar"].includes(tipo)&&c.conf<55){
+   document.getElementById("scene").textContent="Esse tipo de contato exige mais confiança. Convence-a primeiro.";return;
+ }
+
+ const m=p.m;
+ c.atr=clamp(c.atr+g.atr*m.atr);
+ c.exc=clamp(c.exc+g.exc*m.exc);
+ c.conf=clamp(c.conf+g.conf*m.conf);
+
+ const linha=LINHAS[tipo][Math.floor(Math.random()*LINHAS[tipo].length)];
+ let texto=c.nome+", "+r.n+" "+p.f+", "+linha;
+ if(c.exc>=100&&c.camadas===0){
+   c.cli++;texto="💥 "+c.nome+" chega ao clímax, o corpo inteiro convulsionando contra você. Depois, ainda ofegante, sussurra: — Foi perfeito... quando quiser, repetimos.";
+   c.exc=25;
+   logar("💥 Clímax de "+c.nome+"! Total: "+c.cli);
+ } else if(c.exc>=100){
+   texto+=" Está a um passo do clímax — falta tirar o resto da roupa.";
+ }
+ document.getElementById("scene").textContent=texto;
+ logar(tipo+" → "+c.nome+" (atr "+c.atr+" / exc "+c.exc+" / conf "+c.conf+")");
+ render();
+}
+
+function clamp(v){return Math.max(0,Math.min(100,Math.round(v)))}
+
+/* ===== SAFEWORD ===== */
+document.getElementById("safeword").onclick=()=>{
+ if(!sel)return;
+ const c=chars.find(x=>x.id===sel);
+ c.exc=0;c.camadas=4;
+ document.getElementById("scene").textContent="🛑 SAFEWORD ativado. Tudo parou imediatamente. "+c.nome+" se recompoe, agradece o respeito e volta a confiar em você. (confiança +10)";
+ c.conf=clamp(c.conf+10);
+ logar("🛑 Safeword respeitado com "+c.nome+".");
+ render();
+};
+document.getElementById("limpar").onclick=()=>document.getElementById("log").innerHTML="";
+
+/* ===== RENDER ===== */
+function render(){
+ /* roster */
+ const ro=document.getElementById("roster");ro.innerHTML="";
+ chars.forEach(c=>{
+   const b=document.createElement("button");b.className="pc"+(c.id===sel?" sel":"");
+   b.innerHTML=c.nome+" <small>"+RACAS[c.raca].n+" · "+PERS[c.pers].n+"</small>";
+   b.onclick=()=>{sel=c.id;render()};ro.appendChild(b);
+ });
+ if(!sel){document.getElementById("scene").textContent=chars.length?"Selecione um personagem no elenco.":"Crie um personagem para começar."}
+
+ const c=chars.find(x=>x.id===sel);
+ if(!c)return;
+ const r=RACAS[c.raca];
+
+ /* atributos */
+ document.getElementById("f-atr").style.width=c.atr+"%";document.getElementById("n-atr").textContent=c.atr;
+ document.getElementById("f-exc").style.width=c.exc+"%";document.getElementById("n-exc").textContent=c.exc;
+ document.getElementById("f-conf").style.width=c.conf+"%";document.getElementById("n-conf").textContent=c.conf;
+ document.getElementById("n-cli").textContent=c.cli;
+
+ /* cores */
+ document.getElementById("grad1").setAttribute("stop-color",r.c);
+ document.getElementById("grad2").setAttribute("stop-color",r.c2);
+ document.getElementById("tail").setAttribute("stroke",r.c2);
+
+ /* traços por raça */
+ const show=(id,yes)=>document.getElementById(id).classList.toggle("hidden",!yes);
+ show("wings",r.tags.includes("asa"));
+ show("ears",r.tags.includes("orelha"));
+ show("horns",r.tags.includes("chifre"));
+ show("horn1",r.tags.includes("chifre1"));
+
+ /* roupa: camadas 4,3,2,1 */
+ show("c4",c.camadas>=4);show("c3",c.camadas>=3);
+ show("c2",c.camadas>=2);show("c1",c.camadas>=1);
+ const feminino=c.genero==="f";
+ show("breasts",feminino&&c.camadas<=2);
+ show("nipples",feminino&&c.camadas<=1);
+
+ /* chips */
+ const nomes=["Calcinha/Cueca","Calça","Blusa","Casaco"];
+ const rc=document.getElementById("roupa");rc.innerHTML="";
+ for(let i=0;i<4;i++){const s=document.createElement("span");s.className="chip";s.textContent=i<c.camadas?"👕 "+nomes[i]:"✓";rc.appendChild(s)}
+ const tg=document.getElementById("tags");tg.innerHTML="";
+ r.tags.forEach(t=>{const s=document.createElement("span");s.className="chip";s.textContent=t;tg.appendChild(s)});
+ const s2=document.createElement("span");s2.className="chip";s2.textContent=r.tr;tg.appendChild(s2);
+
+ /* botões kink */
+ const k=c.conf>=55;
+ ["b-morder","b-amar","b-acoitada","b-sussurrar"].forEach(id=>show(id,k));
+}
+render();
+</script>
+</body>
+</html>
